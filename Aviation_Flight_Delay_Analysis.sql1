@@ -1,0 +1,180 @@
+-- ==========================================
+-- PROJECT: AIRLINE FLIGHT DELAY ANALYSIS
+-- DATABASE: aviation_analysis
+-- TABLE: flight delay row data
+-- TOOL: MySQL
+-- ==========================================
+
+-- 1. Select Database
+
+USE aviation_analysis;
+
+
+-- 2. View Sample Records
+
+SELECT *
+FROM `flight delay row data`
+LIMIT 10;
+
+
+-- 3. Total Number of Records
+
+SELECT COUNT(*) AS Total_Flights
+FROM `flight delay row data`;
+
+
+-- 4. Check Table Structure
+
+DESCRIBE `flight delay row data`;
+
+
+-- 5. Total Flights by Airline
+
+SELECT
+    OP_UNIQUE_CARRIER AS Airline,
+    COUNT(*) AS Total_Flights
+FROM `flight delay row data`
+GROUP BY OP_UNIQUE_CARRIER
+ORDER BY Total_Flights DESC;
+
+
+-- 6. Departure Delay Percentage by Airline
+
+SELECT
+    OP_UNIQUE_CARRIER AS Airline,
+    COUNT(*) AS Total_Flights,
+    SUM(DEP_DEL15) AS Delayed_Flights,
+    ROUND(SUM(DEP_DEL15) * 100.0 / COUNT(*), 2) AS Delay_Percentage
+FROM `flight delay row data`
+GROUP BY OP_UNIQUE_CARRIER
+ORDER BY Delay_Percentage DESC;
+
+
+-- 7. Main Reasons for Flight Delays
+
+SELECT 'Carrier Delay' AS Delay_Reason,
+       SUM(CARRIER_DELAY) AS Total_Delay_Minutes
+FROM `flight delay row data`
+
+UNION ALL
+
+SELECT 'Weather Delay', SUM(WEATHER_DELAY)
+FROM `flight delay row data`
+
+UNION ALL
+
+SELECT 'NAS Delay', SUM(NAS_DELAY)
+FROM `flight delay row data`
+
+UNION ALL
+
+SELECT 'Security Delay', SUM(SECURITY_DELAY)
+FROM `flight delay row data`
+
+UNION ALL
+
+SELECT 'Late Aircraft Delay', SUM(LATE_AIRCRAFT_DELAY)
+FROM `flight delay row data`
+
+ORDER BY Total_Delay_Minutes DESC;
+
+
+-- 8. Arrival Delay Analysis
+
+SELECT
+    COUNT(*) AS Total_Flights,
+    SUM(ARR_DEL15) AS Delayed_Arrivals,
+    ROUND(SUM(ARR_DEL15) * 100.0 / COUNT(*), 2)
+        AS Arrival_Delay_Percentage,
+    ROUND(AVG(ARR_DELAY), 2) AS Average_Arrival_Delay,
+    MAX(ARR_DELAY) AS Maximum_Arrival_Delay
+FROM `flight delay row data`;
+
+
+-- 9. Flight Cancellation Analysis
+
+SELECT
+    COUNT(*) AS Total_Flights,
+    SUM(CANCELLED) AS Cancelled_Flights,
+    ROUND(SUM(CANCELLED) * 100.0 / COUNT(*), 2)
+        AS Cancellation_Percentage
+FROM `flight delay row data`;
+
+
+-- 10. Flight Diversion Analysis
+
+SELECT
+    COUNT(*) AS Total_Flights,
+    SUM(DIVERTED) AS Diverted_Flights,
+    ROUND(SUM(DIVERTED) * 100.0 / COUNT(*), 2)
+        AS Diversion_Percentage
+FROM `flight delay row data`;
+
+
+-- 11. Day-wise Flight Analysis
+
+SELECT
+    DAY_OF_WEEK,
+    COUNT(*) AS Total_Flights,
+    SUM(DEP_DEL15) AS Delayed_Flights
+FROM `flight delay row data`
+GROUP BY DAY_OF_WEEK
+ORDER BY Delayed_Flights DESC;
+
+
+-- 12. Airport-wise Departure Delay Analysis
+
+SELECT
+    ORIGIN AS Airport,
+    COUNT(*) AS Total_Flights,
+    SUM(DEP_DEL15) AS Delayed_Flights
+FROM `flight delay row data`
+GROUP BY ORIGIN
+ORDER BY Delayed_Flights DESC;
+
+
+-- 13. Destination-wise Flight Analysis
+
+SELECT
+    DEST AS Destination_Airport,
+    COUNT(*) AS Total_Flights
+FROM `flight delay row data`
+GROUP BY DEST
+ORDER BY Total_Flights DESC;
+
+
+-- 14. Average Departure Delay by Airline
+
+SELECT
+    OP_UNIQUE_CARRIER AS Airline,
+    ROUND(AVG(DEP_DELAY), 2) AS Average_Delay_Minutes
+FROM `flight delay row data`
+GROUP BY OP_UNIQUE_CARRIER
+ORDER BY Average_Delay_Minutes DESC;
+
+
+-- 15. Top 10 Most Delayed Flights
+
+SELECT
+    OP_UNIQUE_CARRIER,
+    ORIGIN,
+    DEST,
+    DEP_DELAY
+FROM `flight delay row data`
+WHERE DEP_DELAY > 0
+ORDER BY DEP_DELAY DESC
+LIMIT 10;
+
+
+-- 16. Check Missing Departure Delay Values
+
+SELECT
+    COUNT(*) AS Total_Rows,
+    COUNT(DEP_DELAY) AS Available_Delay_Values,
+    COUNT(*) - COUNT(DEP_DELAY) AS Missing_Delay_Values
+FROM `flight delay row data`;
+
+
+-- ==========================================
+-- END OF PROJECT
+-- ==========================================
